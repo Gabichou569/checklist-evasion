@@ -1,0 +1,904 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ESCAPE GAME EVASION</title>
+
+<style>
+:root {
+  --bg: #f7f2ef;
+  --surface: #fffdfb;
+  --ink: #34363d;
+  --muted: #89838a;
+  --line: #ebe2df;
+
+  --coral: #e99b88;
+  --peach: #f5dfd0;
+  --mint: #d9eee2;
+  --blue: #dceaf5;
+  --rose: #f5dce5;
+  --yellow: #f5e9c9;
+  --lilac: #e9def4;
+
+  --checked: #aaa5aa;
+  --shadow: 0 10px 35px rgba(87,61,72,.07);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system,
+               "Segoe UI", sans-serif;
+}
+
+button { font: inherit; cursor: pointer; }
+
+.app {
+  height: 100dvh;
+  max-width: 1500px;
+  margin: auto;
+  padding: clamp(14px, 2.2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 1.8vh, 20px);
+}
+
+/* EN-TÊTE */
+
+header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-shrink: 0;
+}
+
+h1 {
+  font-size: clamp(23px, 3vw, 34px);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  margin: 0;
+}
+
+.global {
+  width: min(270px, 34%);
+  padding-bottom: 3px;
+}
+
+.progress-line {
+  height: 7px;
+  border-radius: 20px;
+  background: #eee5e2;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--coral);
+  border-radius: 20px;
+  transition: width .2s ease;
+}
+
+.progress-caption {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ORGANISATION */
+
+.layout {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 26px);
+  min-height: 0;
+  flex: 1;
+}
+
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+}
+
+.nav-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #626a65;
+  text-align: left;
+  padding: 12px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  transition: .15s;
+}
+
+.nav-btn:nth-of-type(1) { background: var(--peach); }
+.nav-btn:nth-of-type(2) { background: var(--mint); }
+.nav-btn:nth-of-type(3) { background: var(--blue); }
+.nav-btn:nth-of-type(4) { background: var(--rose); }
+.nav-btn:nth-of-type(5) { background: var(--yellow); }
+.nav-btn:nth-of-type(6) { background: var(--lilac); }
+
+.nav-btn:hover { filter: brightness(.97); }
+
+.nav-btn.active {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.nav-count {
+  font-size: 10px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* CONTENU */
+
+main {
+  min-width: 0;
+  min-height: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 2vw, 26px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+
+h2 {
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 650;
+  letter-spacing: -.035em;
+  margin: 0;
+}
+
+.panel-meta {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.category-progress {
+  height: 5px;
+  background: #eee5e2;
+  border-radius: 10px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.category-progress span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--coral);
+  transition: width .2s;
+}
+
+/* CLASSIFICATIONS ET TÂCHES */
+
+.sections {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 18px;
+  align-content: start;
+  padding-top: 17px;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.section { min-width: 0; }
+
+.section-title {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #555b59;
+  font-weight: 700;
+  letter-spacing: .015em;
+  margin: 0 0 9px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--mint);
+}
+
+.section:nth-child(3n+2) .section-title {
+  background: var(--blue);
+}
+
+.section:nth-child(3n) .section-title {
+  background: var(--rose);
+}
+
+.section ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #454d48;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.task input {
+  appearance: none;
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  border: 1.4px solid #b8beb8;
+  border-radius: 4px;
+  margin: 0;
+  margin-top: 1px;
+  cursor: pointer;
+  background: white;
+  position: relative;
+}
+
+.task input:checked {
+  background: var(--coral);
+  border-color: var(--coral);
+}
+
+.task input:checked:after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 4px;
+  height: 8px;
+  border: solid white;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+
+.task.done span {
+  color: var(--checked);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* AVERTISSEMENT INFORMATIQUE */
+
+.warning {
+  grid-column: 1 / -1;
+  color: #d71920;
+  font-size: clamp(17px, 2.2vw, 25px);
+  font-weight: 850;
+  text-align: center;
+  letter-spacing: .015em;
+  padding: 15px 10px;
+  margin-top: 8px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 900px) {
+  .layout {
+    grid-template-columns: 165px minmax(0, 1fr);
+  }
+
+  .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 13px;
+  }
+
+  .task { font-size: 11px; }
+}
+
+@media(max-width: 620px) {
+  .app {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .global { width: 100%; }
+
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .nav-btn {
+    padding: 9px 7px;
+    font-size: 10px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-count { display: none; }
+
+  main {
+    padding: 13px;
+    border-radius: 13px;
+  }
+
+  .sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: hidden;
+  }
+
+  .task {
+    font-size: 10px;
+    gap: 6px;
+  }
+
+  .task input {
+    flex-basis: 13px;
+    width: 13px;
+    height: 13px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+  <header>
+    <div>
+      <h1>ESCAPE GAME EVASION</h1>
+    </div>
+
+    <div class="global">
+      <div class="progress-caption">
+        <strong id="global-count">0 / 0</strong>
+      </div>
+
+      <div class="progress-line">
+        <div class="progress-fill" id="global-fill"></div>
+      </div>
+
+      <div class="progress-caption">
+        <span id="global-percent">0 % terminé</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+
+    <nav aria-label="Catégories">
+
+      <button class="nav-btn active" data-category="gabriel">
+        Chambre Gabriel <span class="nav-count"></span>
+      </button>
+
+      <button class="nav-btn" data-category="noe">
+        Chambre Noé <span class="nav-count"></span>
+      </button>
+
+      <button class="nav-btn" data-category="couloir">
+        Couloir <span class="nav-count"></span>
+      </button>
+
+      <button class="nav-btn" data-category="salon">
+        Salon <span class="nav-count"></span>
+      </button>
+
+      <button class="nav-btn" data-category="preparer">
+        A préparer (dans la salle de bain) <span class="nav-count"></span>
+      </button>
+
+      <button class="nav-btn" data-category="info">
+        Informatique <span class="nav-count"></span>
+      </button>
+
+    </nav>
+
+    <main>
+
+      <div class="panel-head">
+
+        <div style="min-width:0;flex:1">
+          <h2 id="category-title">DANS CHAMBRE GABRIEL :</h2>
+
+          <div class="category-progress">
+            <span id="category-fill"></span>
+          </div>
+        </div>
+
+        <div class="panel-meta" id="category-count">0 / 0</div>
+
+      </div>
+
+      <div class="sections" id="sections"></div>
+      <div id="sync-status" style="font-size:10px;color:var(--muted);text-align:right;padding-top:8px;flex-shrink:0">Connexion à Firebase…</div>
+
+    </main>
+
+  </div>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAiA5STzza02siQzaLyrV2paro823zpjA8",
+  authDomain: "escape-game-evasion.firebaseapp.com",
+  databaseURL: "https://escape-game-evasion-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "escape-game-evasion",
+  storageBucket: "escape-game-evasion.firebasestorage.app",
+  messagingSenderId: "32593195133",
+  appId: "1:32593195133:web:0af48806bc8a187f3f8114",
+  measurementId: "G-M7XKR61YTD"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const db = getDatabase(firebaseApp);
+const databasePath = "checklists/evasion/checked";
+let firstDatabaseValue = true;
+let databaseListenerStarted = false;
+
+
+
+const data = {
+
+  gabriel: {
+    title: "DANS CHAMBRE GABRIEL :",
+    sections: [
+      {
+        title: "Installer toboggan sur le lit avec :",
+        tasks: [
+          "Housse de couette",
+          "Serre câbles",
+          "Plaquettes carton + feuilles cible"
+        ]
+      },
+      {
+        title: "Installer système libération du code (VISEUR) avec :",
+        tasks: [
+          "Ficelle",
+          "Pile",
+          "Scotch",
+          "Feuille code"
+        ]
+      },
+      {
+        title: "Préparer derrière une « couverture rideau » :",
+        tasks: [
+          "Télécommande LED ou téléphone avec appli LED",
+          "Ficelle libération du code attachée au porte manteau",
+          "Lampe de chevet branchée.",
+          "Lampe de poche à allumer pendant la libération"
+        ]
+      },
+      {
+        title: "Préparer dans la chambre :",
+        tasks: [
+          "Miroirs",
+          "Fil rouge pour délimiter passages",
+          "Feuille danger au sol",
+          "Lettres dans un pot découpées",
+          "Feuille placement lettres",
+          "Panneau stand de tir à scotcher sur l’extérieur de la porte",
+          "Placer les munitions avec l’étiquette « Munition »"
+        ]
+      }
+    ]
+  },
+
+  noe: {
+    title: "DANS CHAMBRE NOÉ :",
+    sections: [
+      {
+        title: "Préparer dans la chambre :",
+        tasks: [
+          "Panneau « Cellule 121 »",
+          "Placer les 3 éléments de la page avec la taille du prisonnier",
+          "Placer les deux éléments de la page avec le matricule",
+          "Préparer souris Bluetooth sur ordinateur",
+          "Préparer ordinateur avec les deux extensions et le fichier HTML 2 (voir informatique)",
+          "Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur"
+        ]
+      }
+    ]
+  },
+
+  couloir: {
+    title: "DANS COULOIR :",
+    sections: [
+      {
+        title: "Préparer dans le couloir :",
+        tasks: [
+          "Scotcher feuille 5 sens",
+          "Scotcher feuille aliments",
+          "Scotcher image bonbon",
+          "Scotcher boîte odeur chocolat",
+          "Placer poubelle remplie avec pomme au fond",
+          "Placer paille dans serrure porte salle de bain"
+        ]
+      }
+    ]
+  },
+
+  salon: {
+    title: "DANS SALON :",
+    sections: [
+      {
+        title: "Préparer dans le salon :",
+        tasks: [
+          "Placer ordinateur Maman avec Google Meet + fichier HTML 1 prêt (voir informatique)",
+          "Préparer vidéo projecteur (allumé)",
+          "« Cacher » pions noirs + coordonnées",
+          "Placer échiquier sur grande table + pièces échecs",
+          "Panneau « Cellule 122 »"
+        ]
+      }
+    ]
+  },
+
+  preparer: {
+    title: "A préparer (dans la salle de bain)",
+    sections: [
+      {
+        title: "Pour la technique :",
+        tasks: [
+          "Connecter enceinte",
+          "Préparer SOUNDBOARD",
+          "Connecter l’appel Google Meet + vérifier que tout fonctionne"
+        ]
+      },
+      {
+        title: "Pour énigmes ultérieures au départ :",
+        tasks: [
+          "Préparer les cartes à jouer",
+          "Préparer les 2 feuilles avec les cartes de différentes tailles",
+          "Préparer la feuille avec les consignes de l’énigme",
+          "Préparer la feuille avec la photo des cartes en main",
+          "Préparer les 3 feuilles avec Les deux couleurs ovales",
+          "Préparer la feuille avec les emplacements pour les cartes à jouer",
+          "Préparer le verre de lait"
+        ]
+      }
+    ]
+  },
+
+  info: {
+    title: "INFORMATIQUE",
+    sections: [
+      {
+        title: "Ordinateur Noé :",
+        tasks: [
+          "Extension 1 : Meet micro bloqué",
+          "Extension 2 : Meet changement d’onglet",
+          "Fichier HTML 2 : Page sécurité.html (affichée au début) connecté à la souris"
+        ]
+      },
+      {
+        title: "Ordinateur Maman :",
+        tasks: [
+          "Aucune extension",
+          "Google Meet (affiché au début)",
+          "Fichier HTML 1 : Lecteur vidéo en boucle + vidéo cartes colorées («video») prêt"
+        ]
+      },
+      {
+        title: "Ordinateur Gabriel :",
+        tasks: [
+          "SOUNDBOARD prêt connecté à enceinte"
+        ]
+      },
+      {
+        warning: "VÉRIFIER QUE TOUT L’INFORMATIQUE FONCTIONNE !",
+        tasks: []
+      }
+    ]
+  }
+
+};
+
+
+/* SAUVEGARDE */
+
+const storageKey = "evasion-checklist-v1";
+
+let checked = {};
+
+try {
+  checked = JSON.parse(localStorage.getItem(storageKey) || "{}") || {};
+} catch(e) {
+  checked = {};
+}
+
+let current = "gabriel";
+
+
+/* GESTION DES TÂCHES */
+
+function taskId(cat, si, ti) {
+  return `${cat}-${si}-${ti}`;
+}
+
+function categoryTasks(cat) {
+  return data[cat].sections.flatMap((s, si) =>
+    s.tasks.map((t, ti) => taskId(cat, si, ti))
+  );
+}
+
+
+/* SYNCHRONISATION EN LIGNE */
+
+function setSyncStatus(message) {
+  const element = document.getElementById("sync-status");
+  if (element) element.textContent = message;
+}
+
+/* AFFICHAGE */
+
+function render() {
+
+  const cat = data[current];
+
+  document.getElementById("category-title").textContent = cat.title;
+
+  const root = document.getElementById("sections");
+
+  root.innerHTML = "";
+
+  cat.sections.forEach((section, si) => {
+
+    /* AVERTISSEMENT SPÉCIAL */
+
+    if (section.warning) {
+      const warning = document.createElement("div");
+      warning.className = "warning";
+      warning.textContent = section.warning;
+      root.appendChild(warning);
+      return;
+    }
+
+    const div = document.createElement("section");
+    div.className = "section";
+
+    const heading = document.createElement("h3");
+    heading.className = "section-title";
+    heading.textContent = section.title;
+
+    div.appendChild(heading);
+
+    if (section.tasks.length) {
+
+      const ul = document.createElement("ul");
+
+      section.tasks.forEach((task, ti) => {
+
+        const id = taskId(current, si, ti);
+
+        const li = document.createElement("li");
+
+        const label = document.createElement("label");
+
+        label.className = "task" + (checked[id] ? " done" : "");
+
+        const input = document.createElement("input");
+
+        input.type = "checkbox";
+        input.checked = !!checked[id];
+
+        input.addEventListener("change", async () => {
+
+          checked[id] = input.checked;
+          try { localStorage.setItem(storageKey, JSON.stringify(checked)); } catch (e) {}
+
+          label.classList.toggle("done", input.checked);
+          updateProgress();
+
+          try {
+            await set(ref(db, `${databasePath}/${id}`), input.checked ? true : null);
+            setSyncStatus("Synchronisé en temps réel · sauvegarde automatique");
+          } catch (error) {
+            console.error("Erreur de synchronisation :", error);
+            setSyncStatus("Erreur de synchronisation. Vérifie ta connexion Internet.");
+          }
+
+        });
+
+        const span = document.createElement("span");
+        span.textContent = task;
+
+        label.append(input, span);
+
+        li.appendChild(label);
+
+        ul.appendChild(li);
+
+      });
+
+      div.appendChild(ul);
+
+    }
+
+    root.appendChild(div);
+
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+
+    btn.classList.toggle(
+      "active",
+      btn.dataset.category === current
+    );
+
+    const ids = categoryTasks(btn.dataset.category);
+
+    const done = ids.filter(id => checked[id]).length;
+
+    btn.querySelector(".nav-count").textContent =
+      `${done}/${ids.length}`;
+
+  });
+
+  updateProgress();
+
+}
+
+
+/* PROGRESSION */
+
+function updateProgress() {
+
+  const ids = Object.keys(data).flatMap(categoryTasks);
+
+  const done = ids.filter(id => checked[id]).length;
+
+  const pct = ids.length
+    ? Math.round(done / ids.length * 100)
+    : 0;
+
+  document.getElementById("global-count").textContent =
+    `${done} / ${ids.length}`;
+
+  document.getElementById("global-fill").style.width =
+    pct + "%";
+
+  document.getElementById("global-percent").textContent =
+    pct + " % terminé";
+
+
+  const local = categoryTasks(current);
+
+  const localDone = local.filter(id => checked[id]).length;
+
+  const localPct = local.length
+    ? localDone / local.length * 100
+    : 0;
+
+  document.getElementById("category-count").textContent =
+    `${localDone} / ${local.length}`;
+
+  document.getElementById("category-fill").style.width =
+    localPct + "%";
+
+
+  document.querySelectorAll(".nav-btn").forEach(btn => {
+
+    const list = categoryTasks(btn.dataset.category);
+
+    btn.querySelector(".nav-count").textContent =
+      `${list.filter(id => checked[id]).length}/${list.length}`;
+
+  });
+
+}
+
+
+/* NAVIGATION */
+
+document.querySelectorAll(".nav-btn").forEach(btn => {
+
+  btn.addEventListener("click", () => {
+
+    current = btn.dataset.category;
+
+    render();
+
+  });
+
+});
+
+
+render();
+setSyncStatus("Connexion à Firebase…");
+
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    if (!auth.currentUser) {
+      signInAnonymously(auth).catch(error => {
+        console.error("Erreur d'authentification Firebase :", error);
+        setSyncStatus("Connexion impossible. Vérifie l'authentification anonyme Firebase.");
+      });
+    }
+    return;
+  }
+
+  if (databaseListenerStarted) return;
+  databaseListenerStarted = true;
+  const checklistRef = ref(db, databasePath);
+
+  onValue(checklistRef, snapshot => {
+    const remoteData = snapshot.val();
+
+    // Au tout premier lancement, reprend les cases déjà enregistrées localement,
+    // mais uniquement si la base en ligne est encore vide.
+    if (firstDatabaseValue) {
+      firstDatabaseValue = false;
+      if (remoteData === null && Object.keys(checked).length > 0) {
+        set(checklistRef, checked).catch(error => {
+          console.error("Erreur lors de la reprise des anciennes cases :", error);
+          setSyncStatus("Erreur pendant la première sauvegarde.");
+        });
+        return;
+      }
+    }
+
+    checked = remoteData || {};
+    try { localStorage.setItem(storageKey, JSON.stringify(checked)); } catch (e) {}
+    render();
+    setSyncStatus("Synchronisé en temps réel · sauvegarde automatique");
+  }, error => {
+    console.error("Erreur de lecture Firebase :", error);
+    setSyncStatus("Accès à la base refusé. Vérifie les règles Firebase.");
+  });
+});
+
+</script>
+
+</body>
+</html>
