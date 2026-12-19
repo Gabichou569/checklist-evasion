@@ -137,6 +137,7 @@ nav {
 .nav-btn:nth-of-type(4) { background: var(--rose); }
 .nav-btn:nth-of-type(5) { background: var(--yellow); }
 .nav-btn:nth-of-type(6) { background: var(--lilac); }
+.nav-btn:nth-of-type(7) { background: var(--mint); }
 
 .nav-btn:hover { filter: brightness(.97); }
 
@@ -154,6 +155,14 @@ nav {
 }
 
 /* CONTENU */
+
+.category-note {
+  display: none;
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
 
 main {
   min-width: 0;
@@ -428,6 +437,10 @@ h2 {
         Salon <span class="nav-count"></span>
       </button>
 
+      <button class="nav-btn" data-category="dehors">
+        Dehors <span class="nav-count"></span>
+      </button>
+
       <button class="nav-btn" data-category="preparer">
         A préparer (dans la salle de bain) <span class="nav-count"></span>
       </button>
@@ -444,6 +457,7 @@ h2 {
 
         <div style="min-width:0;flex:1">
           <h2 id="category-title">DANS CHAMBRE GABRIEL :</h2>
+          <div id="category-note" class="category-note"></div>
 
           <div class="category-progress">
             <span id="category-fill"></span>
@@ -511,6 +525,15 @@ const data = {
         ]
       },
       {
+        title: "Installer système libération du code de la moustiquaire :",
+        tasks: [
+          "Ficelle qui relie la moustiquaire à la feuille",
+          "Pile",
+          "Feuille avec les 3 codes",
+          "Scotch"
+        ]
+      },
+      {
         title: "Préparer derrière une « couverture rideau » :",
         tasks: [
           "Télécommande LED ou téléphone avec appli LED",
@@ -562,7 +585,8 @@ const data = {
           "Scotcher image bonbon",
           "Scotcher boîte odeur chocolat",
           "Placer poubelle remplie avec pomme au fond",
-          "Placer paille dans serrure porte salle de bain"
+          "Placer paille dans serrure porte salle de bain",
+          "Scotcher feuille « Lecteur de carte » en bas de la porte vers la salle de bain"
         ]
       }
     ]
@@ -584,8 +608,23 @@ const data = {
     ]
   },
 
+  dehors: {
+    title: "DEHORS :",
+    sections: [
+      {
+        title: "Préparer dehors (si possible à l’abri) :",
+        tasks: [
+          "Placer feuille points à relier",
+          "Placer feuille PASS effacé",
+          "Placer feuille rébus",
+          "Placer feuille « instructions code sécurité, lecteur de carte »"
+        ]
+      }
+    ]
+  },
+
   preparer: {
-    title: "A préparer (dans la salle de bain)",
+    title: "A PRÉPARER (dans salle de bain) :",
     sections: [
       {
         title: "Pour la technique :",
@@ -604,7 +643,10 @@ const data = {
           "Préparer la feuille avec la photo des cartes en main",
           "Préparer les 3 feuilles avec Les deux couleurs ovales",
           "Préparer la feuille avec les emplacements pour les cartes à jouer",
-          "Préparer le verre de lait"
+          "Préparer le verre de lait",
+          "Préparer feuille avec emplacements des photos numérotés",
+          "Préparer la feuille avec HOME SWEET HOME",
+          "Préparer la feuille avec les types de diamants"
         ]
       }
     ]
@@ -612,6 +654,7 @@ const data = {
 
   info: {
     title: "INFORMATIQUE",
+    note: "Ordinateur Noé dans chambre Noé, ordinateur Maman sans salon et ordinateur Gabriel pour technique",
     sections: [
       {
         title: "Ordinateur Noé :",
@@ -662,13 +705,84 @@ let current = "gabriel";
 
 /* GESTION DES TÂCHES */
 
-function taskId(cat, si, ti) {
-  return `${cat}-${si}-${ti}`;
+const legacyTaskIds = {
+  "gabriel|Housse de couette": "gabriel-0-0",
+  "gabriel|Serre câbles": "gabriel-0-1",
+  "gabriel|Plaquettes carton + feuilles cible": "gabriel-0-2",
+  "gabriel|Ficelle": "gabriel-1-0",
+  "gabriel|Pile": "gabriel-1-1",
+  "gabriel|Scotch": "gabriel-1-2",
+  "gabriel|Feuille code": "gabriel-1-3",
+  "gabriel|Télécommande LED ou téléphone avec appli LED": "gabriel-2-0",
+  "gabriel|Ficelle libération du code attachée au porte manteau": "gabriel-2-1",
+  "gabriel|Lampe de chevet branchée.": "gabriel-2-2",
+  "gabriel|Lampe de poche à allumer pendant la libération": "gabriel-2-3",
+  "gabriel|Miroirs": "gabriel-3-0",
+  "gabriel|Fil rouge pour délimiter passages": "gabriel-3-1",
+  "gabriel|Feuille danger au sol": "gabriel-3-2",
+  "gabriel|Lettres dans un pot découpées": "gabriel-3-3",
+  "gabriel|Feuille placement lettres": "gabriel-3-4",
+  "gabriel|Panneau stand de tir à scotcher sur l’extérieur de la porte": "gabriel-3-5",
+  "gabriel|Placer les munitions avec l’étiquette « Munition »": "gabriel-3-6",
+  "noe|Panneau « Cellule 121 »": "noe-0-0",
+  "noe|Placer les 3 éléments de la page avec la taille du prisonnier": "noe-0-1",
+  "noe|Placer les deux éléments de la page avec le matricule": "noe-0-2",
+  "noe|Préparer souris Bluetooth sur ordinateur": "noe-0-3",
+  "noe|Préparer ordinateur avec les deux extensions et le fichier HTML 2 (voir informatique)": "noe-0-4",
+  "noe|Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur": "noe-0-5",
+  "couloir|Scotcher feuille 5 sens": "couloir-0-0",
+  "couloir|Scotcher feuille aliments": "couloir-0-1",
+  "couloir|Scotcher image bonbon": "couloir-0-2",
+  "couloir|Scotcher boîte odeur chocolat": "couloir-0-3",
+  "couloir|Placer poubelle remplie avec pomme au fond": "couloir-0-4",
+  "couloir|Placer paille dans serrure porte salle de bain": "couloir-0-5",
+  "salon|Placer ordinateur Maman avec Google Meet + fichier HTML 1 prêt (voir informatique)": "salon-0-0",
+  "salon|Préparer vidéo projecteur (allumé)": "salon-0-1",
+  "salon|« Cacher » pions noirs + coordonnées": "salon-0-2",
+  "salon|Placer échiquier sur grande table + pièces échecs": "salon-0-3",
+  "salon|Panneau « Cellule 122 »": "salon-0-4",
+  "preparer|Connecter enceinte": "preparer-0-0",
+  "preparer|Préparer SOUNDBOARD": "preparer-0-1",
+  "preparer|Connecter l’appel Google Meet + vérifier que tout fonctionne": "preparer-0-2",
+  "preparer|Préparer les cartes à jouer": "preparer-1-0",
+  "preparer|Préparer les 2 feuilles avec les cartes de différentes tailles": "preparer-1-1",
+  "preparer|Préparer la feuille avec les consignes de l’énigme": "preparer-1-2",
+  "preparer|Préparer la feuille avec la photo des cartes en main": "preparer-1-3",
+  "preparer|Préparer les 3 feuilles avec Les deux couleurs ovales": "preparer-1-4",
+  "preparer|Préparer la feuille avec les emplacements pour les cartes à jouer": "preparer-1-5",
+  "preparer|Préparer le verre de lait": "preparer-1-6",
+  "info|Extension 1 : Meet micro bloqué": "info-0-0",
+  "info|Extension 2 : Meet changement d’onglet": "info-0-1",
+  "info|Fichier HTML 2 : Page sécurité.html (affichée au début) connecté à la souris": "info-0-2",
+  "info|Aucune extension": "info-1-0",
+  "info|Google Meet (affiché au début)": "info-1-1",
+  "info|Fichier HTML 1 : Lecteur vidéo en boucle + vidéo cartes colorées («video») prêt": "info-1-2",
+  "info|SOUNDBOARD prêt connecté à enceinte": "info-2-0"
+};
+
+function taskId(cat, si, ti, task) {
+  // Les anciennes tâches conservent leur identifiant historique.
+  // Une tâche identique répétée dans la même catégorie ne réutilise
+  // cet identifiant que pour sa première occurrence.
+  const occurrencesBefore = data[cat].sections
+    .slice(0, si + 1)
+    .reduce((count, section, sectionIndex) => {
+      const limit = sectionIndex === si ? ti : section.tasks.length;
+      return count + section.tasks.slice(0, limit)
+        .filter(existingTask => existingTask === task).length;
+    }, 0);
+
+  const legacyId = legacyTaskIds[`${cat}|${task}`];
+  if (legacyId && occurrencesBefore === 0) return legacyId;
+
+  // L'identifiant dépend de la position de cette occurrence,
+  // pas de son texte : deux tâches de même nom restent indépendantes.
+  return `${cat}-item-${si}-${ti}`;
 }
 
 function categoryTasks(cat) {
   return data[cat].sections.flatMap((s, si) =>
-    s.tasks.map((t, ti) => taskId(cat, si, ti))
+    s.tasks.map((t, ti) => taskId(cat, si, ti, t))
   );
 }
 
@@ -687,6 +801,10 @@ function render() {
   const cat = data[current];
 
   document.getElementById("category-title").textContent = cat.title;
+
+  const note = document.getElementById("category-note");
+  note.textContent = cat.note || "";
+  note.style.display = cat.note ? "block" : "none";
 
   const root = document.getElementById("sections");
 
@@ -719,7 +837,7 @@ function render() {
 
       section.tasks.forEach((task, ti) => {
 
-        const id = taskId(current, si, ti);
+        const id = taskId(current, si, ti, task);
 
         const li = document.createElement("li");
 
