@@ -225,7 +225,10 @@ h2 {
   align-content: start;
   padding-top: 17px;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .section { min-width: 0; }
@@ -376,7 +379,8 @@ h2 {
 
   .sections {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
 
   .task {
@@ -564,11 +568,12 @@ const data = {
         title: "Préparer dans la chambre :",
         tasks: [
           "Panneau « Cellule 121 »",
-          "Placer les 3 éléments de la page avec la taille du prisonnier",
+          "Placer les 2 images de la page avec la taille du prisonnier",
           "Placer les deux éléments de la page avec le matricule",
           "Préparer souris Bluetooth sur ordinateur",
           "Préparer ordinateur avec les deux extensions et le fichier HTML 2 (voir informatique)",
-          "Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur"
+          "Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur",
+          "Placer l’ardoise avec la feuille : « Présentez votre numéro de sécurité devant l’ordinateur » scotché dessus"
         ]
       }
     ]
@@ -602,7 +607,8 @@ const data = {
           "Préparer vidéo projecteur (allumé)",
           "« Cacher » pions noirs + coordonnées",
           "Placer échiquier sur grande table + pièces échecs",
-          "Panneau « Cellule 122 »"
+          "Panneau « Cellule 122 »",
+          "Placer à coté de l’échiquier la feuille « Placez correctement toutes les pièces »"
         ]
       }
     ]
@@ -631,13 +637,16 @@ const data = {
         tasks: [
           "Connecter enceinte",
           "Préparer SOUNDBOARD",
-          "Connecter l’appel Google Meet + vérifier que tout fonctionne"
+          "Connecter l’appel Google Meet + vérifier que tout fonctionne",
+          "Scotch",
+          "Listes (1 et 2) des énigmes ultérieures au départ",
+          "Fiche actions Noé prête"
         ]
       },
       {
         title: "Pour énigmes ultérieures au départ :",
         tasks: [
-          "Préparer les cartes à jouer",
+          "Préparer les cartes à jouer en 2 tas : 7 trèfle, 5 cœur, 9 carreau, 1 pique puis 8 cœur, 10 cœur, 7 cœur, 3 cœur, 7 pique",
           "Préparer les 2 feuilles avec les cartes de différentes tailles",
           "Préparer la feuille avec les consignes de l’énigme",
           "Préparer la feuille avec la photo des cartes en main",
@@ -761,6 +770,15 @@ const legacyTaskIds = {
 };
 
 function taskId(cat, si, ti, task) {
+  // Conserve l'identifiant historique des tâches dont le libellé a changé
+  // dans le nouveau PDF, afin de garder leur état déjà synchronisé.
+  const renamedLegacyIds = {
+    "noe|0|1": "noe-0-1",
+    "preparer|1|0": "preparer-1-0"
+  };
+  const renamedId = renamedLegacyIds[`${cat}|${si}|${ti}`];
+  if (renamedId) return renamedId;
+
   // Les anciennes tâches conservent leur identifiant historique.
   // Une tâche identique répétée dans la même catégorie ne réutilise
   // cet identifiant que pour sa première occurrence.
@@ -775,8 +793,8 @@ function taskId(cat, si, ti, task) {
   const legacyId = legacyTaskIds[`${cat}|${task}`];
   if (legacyId && occurrencesBefore === 0) return legacyId;
 
-  // L'identifiant dépend de la position de cette occurrence,
-  // pas de son texte : deux tâches de même nom restent indépendantes.
+  // Identifiant basé sur la position de chaque occurrence, jamais sur
+  // le libellé : deux tâches de même nom restent indépendantes.
   return `${cat}-item-${si}-${ti}`;
 }
 
