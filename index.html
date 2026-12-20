@@ -523,8 +523,7 @@ const data = {
         title: "Installer système libération du code (VISEUR) avec :",
         tasks: [
           "Ficelle",
-          "Pile",
-          "Scotch",
+          "Pile scotchée",
           "Feuille code"
         ]
       },
@@ -532,9 +531,8 @@ const data = {
         title: "Installer système libération du code de la moustiquaire :",
         tasks: [
           "Ficelle qui relie la moustiquaire à la feuille",
-          "Pile",
-          "Feuille avec les 3 codes",
-          "Scotch"
+          "Pile scotchée",
+          "Feuille avec les 3 codes"
         ]
       },
       {
@@ -573,7 +571,8 @@ const data = {
           "Préparer souris Bluetooth sur ordinateur",
           "Préparer ordinateur avec les deux extensions et le fichier HTML 2 (voir informatique)",
           "Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur",
-          "Placer l’ardoise avec la feuille : « Présentez votre numéro de sécurité devant l’ordinateur » scotché dessus"
+          "Placer l’ardoise avec la feuille : « Présentez votre numéro de sécurité devant l’ordinateur » scotché dessus",
+          "Crayon VELLEDA"
         ]
       }
     ]
@@ -585,6 +584,7 @@ const data = {
       {
         title: "Préparer dans le couloir :",
         tasks: [
+          "Placer le jeu casse tête avec les pions",
           "Scotcher feuille 5 sens",
           "Scotcher feuille aliments",
           "Scotcher image bonbon",
@@ -720,6 +720,7 @@ const legacyTaskIds = {
   "gabriel|Plaquettes carton + feuilles cible": "gabriel-0-2",
   "gabriel|Ficelle": "gabriel-1-0",
   "gabriel|Pile": "gabriel-1-1",
+  "gabriel|Pile scotchée": "gabriel-1-1",
   "gabriel|Scotch": "gabriel-1-2",
   "gabriel|Feuille code": "gabriel-1-3",
   "gabriel|Télécommande LED ou téléphone avec appli LED": "gabriel-2-0",
@@ -735,10 +736,14 @@ const legacyTaskIds = {
   "gabriel|Placer les munitions avec l’étiquette « Munition »": "gabriel-3-6",
   "noe|Panneau « Cellule 121 »": "noe-0-0",
   "noe|Placer les 3 éléments de la page avec la taille du prisonnier": "noe-0-1",
+  "noe|Placer les 2 images de la page avec la taille du prisonnier": "noe-0-1",
+  "noe|Placer l’ardoise avec la feuille : « Présentez votre numéro de sécurité devant l’ordinateur » scotché dessus": "noe-item-0-6",
+  "noe|Crayon VELLEDA": "noe-item-0-7",
   "noe|Placer les deux éléments de la page avec le matricule": "noe-0-2",
   "noe|Préparer souris Bluetooth sur ordinateur": "noe-0-3",
   "noe|Préparer ordinateur avec les deux extensions et le fichier HTML 2 (voir informatique)": "noe-0-4",
   "noe|Scotcher échiquier pions blancs en dehors du champ de vision de la caméra ordinateur": "noe-0-5",
+  "couloir|Placer le jeu casse tête avec les pions": "couloir-item-0-0",
   "couloir|Scotcher feuille 5 sens": "couloir-0-0",
   "couloir|Scotcher feuille aliments": "couloir-0-1",
   "couloir|Scotcher image bonbon": "couloir-0-2",
@@ -750,10 +755,15 @@ const legacyTaskIds = {
   "salon|« Cacher » pions noirs + coordonnées": "salon-0-2",
   "salon|Placer échiquier sur grande table + pièces échecs": "salon-0-3",
   "salon|Panneau « Cellule 122 »": "salon-0-4",
+  "salon|Placer à coté de l’échiquier la feuille « Placez correctement toutes les pièces »": "salon-item-0-5",
   "preparer|Connecter enceinte": "preparer-0-0",
   "preparer|Préparer SOUNDBOARD": "preparer-0-1",
   "preparer|Connecter l’appel Google Meet + vérifier que tout fonctionne": "preparer-0-2",
+  "preparer|Scotch": "preparer-item-0-3",
+  "preparer|Listes (1 et 2) des énigmes ultérieures au départ": "preparer-item-0-4",
+  "preparer|Fiche actions Noé prête": "preparer-item-0-5",
   "preparer|Préparer les cartes à jouer": "preparer-1-0",
+  "preparer|Préparer les cartes à jouer en 2 tas : 7 trèfle, 5 cœur, 9 carreau, 1 pique puis 8 cœur, 10 cœur, 7 cœur, 3 cœur, 7 pique": "preparer-1-0",
   "preparer|Préparer les 2 feuilles avec les cartes de différentes tailles": "preparer-1-1",
   "preparer|Préparer la feuille avec les consignes de l’énigme": "preparer-1-2",
   "preparer|Préparer la feuille avec la photo des cartes en main": "preparer-1-3",
@@ -770,15 +780,6 @@ const legacyTaskIds = {
 };
 
 function taskId(cat, si, ti, task) {
-  // Conserve l'identifiant historique des tâches dont le libellé a changé
-  // dans le nouveau PDF, afin de garder leur état déjà synchronisé.
-  const renamedLegacyIds = {
-    "noe|0|1": "noe-0-1",
-    "preparer|1|0": "preparer-1-0"
-  };
-  const renamedId = renamedLegacyIds[`${cat}|${si}|${ti}`];
-  if (renamedId) return renamedId;
-
   // Les anciennes tâches conservent leur identifiant historique.
   // Une tâche identique répétée dans la même catégorie ne réutilise
   // cet identifiant que pour sa première occurrence.
@@ -793,8 +794,8 @@ function taskId(cat, si, ti, task) {
   const legacyId = legacyTaskIds[`${cat}|${task}`];
   if (legacyId && occurrencesBefore === 0) return legacyId;
 
-  // Identifiant basé sur la position de chaque occurrence, jamais sur
-  // le libellé : deux tâches de même nom restent indépendantes.
+  // L'identifiant dépend de la position de cette occurrence,
+  // pas de son texte : deux tâches de même nom restent indépendantes.
   return `${cat}-item-${si}-${ti}`;
 }
 
